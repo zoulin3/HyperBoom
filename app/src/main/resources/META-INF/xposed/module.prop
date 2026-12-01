@@ -1,0 +1,9 @@
+minApiVersion=102
+targetApiVersion=102
+staticScope=false
+exceptionMode=protective
+name=HyperBoom
+version=0.6.52
+versionCode=169
+description=长按屏幕文字炸开成词块；取词走 root 节点树 + LSP 精确字符位置，OCR 用 ML Kit v2 离线模型
+author=HyperBoom

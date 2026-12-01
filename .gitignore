@@ -1,0 +1,45 @@
+﻿# ==================== 签名与本地环境 ====================
+
+# 签名口令就在这里，绝不能进版本库（见 app/build.gradle.kts 顶部注释）。
+local.properties
+
+# 私钥文件本身同样不进库。现在口令已经改从 local.properties 读，
+# 但把 .jks 一起提交等于把钥匙和锁放在同一个信封里发出去。
+*.jks
+*.keystore
+
+# ==================== 构建产物 ====================
+
+build/
+.gradle/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+local-cache/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.gradle-cache/
+
+# Kotlin
+.kotlin/
+
+# 系统杂物
+.DS_Store
+Thumbs.db
+# ==================== 大体积 / 中间产物 ====================
+
+# ONNX Runtime 的本地 maven 备份（26.6MB 的 aar）。
+# 当前构建**没有引用它** —— settings.gradle.kts 里只有远程仓库，
+# libs.versions.toml 里也没有 onnxruntime 依赖。
+# 这是个历史遗留的离线包，不该进版本库。
+vendor/
+
+# 编辑页重构期间留下的文件快照与配色/排版截图
+backup/
+selection-backup/
+preview/

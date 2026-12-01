@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lint 配置。
+
+  BlockedPrivateApi：`RootNodeMain` 通过反射拿 UiAutomation.connectWithTimeout，
+  这是 root 子进程读节点树的**核心路径**（app_process + 反射 UiAutomation），
+  没有替代实现。lint 在 targetSdk 36 下把它判成 fatal，只在 release 打包时
+  触发（debug 不走 lintVital），所以在这里按文件豁免，而不是删掉功能。
+-->
+<lint>
+    <issue id="BlockedPrivateApi">
+        <ignore path="src/main/kotlin/com/hyperboom/capture/root/RootNodeMain.kt" />
+        <!-- NodeDumpMain 是同一套 root 反射取节点树的一次性调试入口，同上豁免。 -->
+        <ignore path="src/main/kotlin/com/hyperboom/capture/root/NodeDumpMain.kt" />
+    </issue>
+</lint>

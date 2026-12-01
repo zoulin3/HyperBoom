@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 原版 bigbang_btn_dictionary 的按下/正常两态选择器。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"
+        android:drawable="@drawable/bigbang_btn_dictionary_pressed" />
+    <item android:drawable="@drawable/bigbang_btn_dictionary_normal" />
+</selector>

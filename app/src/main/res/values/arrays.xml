@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      推荐作用域。只有三个包。
+
+      LSPosed 的"作用域"列表只显示有桌面入口的包 + 系统白名单包。
+      传送门（com.miui.contentextension）是纯系统服务，没有 launcher activity，
+      所以**不会**出现在可手动勾选的列表里 —— 用户会以为"没有这个包可以加"。
+
+      解决方式是这里声明 xposedscope 数组：
+      LSPosed 读到后会把这些包装进作用域界面并标记为推荐，用户直接勾选即可，
+      不需要 staticScope（那需要重启）。
+
+      作用域清单与取舍（按取词链路收敛后的实际需要）：
+
+      - android：系统框架。这是**必须的**。模块挂在框架上，
+        每个应用进程都会加载它，于是 TextView 长按钩子全局生效，
+        不需要逐个 App 勾选。
+      - com.android.systemui：系统界面。浮层与手势联动，且模块在这里
+        也要能拿到 framework 类。
+      - com.miui.contentextension：传送门。**只用来压制它自己的浮窗**，
+        一个字都不取。不压制的话，用户长按时系统胶囊会和我们的面板抢屏幕。
+
+      不再需要的包：
+      - com.miui.home：桌面图标炸开已由 framework 钩子覆盖，无需单独勾选。
+      - com.miui.securitycenter：本项目未接入侧栏/权限相关钩子。
+      - 本地 PP-OCRv6 small 不需要系统识别服务作用域。
+    -->
+    <string-array name="xposed_scope">
+        <item>system</item>
+        <item>com.miui.contentextension</item>
+    </string-array>
+</resources>

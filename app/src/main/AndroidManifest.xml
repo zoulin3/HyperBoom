@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!--
+        选词面板里的「搜索」「词典」是内嵌 WebView（ui/overlay/SearchPanel.kt）。
+        没有这条权限，WebView 对任何 https 页面都会直接失败，
+        用户看到的就是「点搜索/词典打不开，报错」，而手机网络完全正常。
+        历史上这份清单漏过它：应用本体不需要联网，唯独这个 WebView 需要。
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+
+    <!--
+        申请「忽略电池优化」。
+
+        ## 为什么必要
+
+        HyperBoom 的核心是**常驻前台服务 + root 触摸 daemon**：
+        - 应用侧要在长按时立刻响应（起 root 会话、画识别球）；
+        - root 侧的 TouchDaemon 直读 /dev/input，被系统冻结就等于功能消失。
+
+        MIUI 的默认省电策略会在后台一段时间后限制应用网络/唤醒，
+        表现就是「放一会儿再长按没反应，打开应用才恢复」。
+        设置为「无限制」后系统不再冻结，这是功能可用的前提条件。
+
+        ## 这条权限本身不开任何东西
+
+        它只是允许我们发起 `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`；
+        真正生效必须由用户在系统页面上手动确认。所以引导页把它列为
+        **必备项**，用户点一下就能跳到对应页面。
+    -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:name=".HyperBoomApp"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.HyperBoom">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            剪贴板专用 Activity：全透明、无动画、不进最近任务。
+
+            ## 为什么必须是 Activity
+
+            Android 10+ 只允许**当前有焦点的应用**写剪贴板。浮层是
+            TYPE_APPLICATION_OVERLAY，在 HyperOS 上常常拿不到"焦点应用"的身份，
+            setPrimaryClip 会被静默丢弃（不抛异常）。Activity 天然是前台有焦点，
+            写入必然被接受 —— 这是唯一稳定、不依赖 root、不依赖焦点抢位的做法。
+
+            视觉上它没有任何界面（Translucent + NoTitleBar + 立即 finish），
+            用户只会看到一句「已复制」。
+        -->
+        <activity
+            android:name=".service.ClipboardActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!--
+            编辑模式的键盘宿主 —— **已停用，保留注册仅供回归对照**。
+
+            原本用这个透明 Activity 承接输入法，真机日志证明行不通：
+            Activity 启动会把 Task 提到最前（moveTaskToFront），而悬浮窗是
+            TYPE_APPLICATION_OVERLAY，层级永远在 Activity 之上。MIUI 据此
+            判定浮层不再属于前台场景，执行 EXIT_FLOAT_WINDOW 把它隐藏 ——
+            结果是编辑页消失、键盘悬空，用户看到「点了没反应」。
+
+            现在改为让浮层自己在编辑模式内可聚焦，并在容器里放一个
+            不可见的 EditText 作为输入法挂载点（见 BoomOverlayController）。
+            `android:exported="false"` 且无人启动，留着不影响运行。
+        -->
+        <activity
+            android:name=".service.EditInputActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:windowSoftInputMode="stateAlwaysVisible|adjustNothing"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!--
+            老式 Xposed 模块识别标记。新版 libxposed 靠 META-INF/xposed/* 识别，
+            但部分 LSPosed 版本仍会读这个 meta-data 才在模块列表里显示。
+        -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="直接长按屏幕文字即可炸开成词块，不需要悬浮球" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="93" />
+        <!--
+          ==================== xposedscope 实际不生效（已实测确认）====================
+
+          这里原本写着"声明后 LSPosed 会把服务包列为推荐作用域"，**这是错的**。
+
+          实测证据：
+          1. libxposed API（102.0.0）的 jar 里**没有任何 scope 相关类**；
+          2. 反编译已安装的 `org.lsposed.manager`，其 classes.dex 中
+             `xposedscope` 字样出现 **0 次** —— 管理器根本不读这个键；
+          3. 我自己在 LSPosed 里确实看不到任何"推荐作用域"入口。
+
+          也就是说：`xposedscope` 是老式 Xposed 的遗留约定，
+          新版 libxposed + LSPosed 不再支持，写了也没用。
+
+          ## 那作用域怎么配？
+
+          本项目用的是**自己写 LSPosed 配置库**的方案（见 `core/ScopeWriter`）：
+          应用拿到 root 后，直接改 `/data/adb/lspd/config/modules_config.db`
+          的 scope 表，把需要的包加进去。这条路实测有效，
+          也是唯一能保证"用户不必手动逐个勾选"的方式。
+
+          保留这个 meta-data 只为兼容极老的 Xposed 环境，
+          不指望它生效 —— 别再把调试方向引到这里。
+        -->
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
+
+        <service
+            android:name=".service.BoomRunService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="LongPressTextBoom: root 触摸监听、长按炸开浮层" />
+        </service>
+
+        <!--
+            接收传送门原生取词结果。
+
+            ## 为什么不能加 android:permission（2026-11-29 踩坑记录）
+
+            本接收器曾经加过：
+
+                android:permission="com.hyperboom.permission.RELAY"
+
+            这是个 signature 级自定义权限。**它直接杀死了整条传送门取词链路。**
+
+            根因：发送方 `WeChatPortalRelay.deliver()` 运行在**传送门进程**
+            （`com.miui.contentextension`）里 —— hook 代码是注入到宿主进程执行的，
+            发送广播时的调用方 UID 是**传送门的 UID**，不是 com.hyperboom 的 UID。
+            传送门进程当然不持有本应用的 signature 权限，于是系统在投递前就
+            把每条广播静默丢弃，接收端一行日志都不会有。
+
+            表现就是用户看到的「传送门模式没了」，且没有任何报错可查。
+
+            ## 这条链路的真实安全边界
+
+            `BoomProtocol.RELAY_KEY` 只是明文过滤标记，**不是密钥**。
+            因此任意应用理论上可以伪造 ACTION_WECHAT_TEXT / ACTION_PORTAL_IMAGE。
+            已知风险：
+              - 伪造「用户长按了这段文字」，把自定义文本炸进我方浮层；
+              - 拉起 BoomRunService；
+              - 配合 ACTION_PORTAL_IMAGE 诱使对指定屏幕区域做 root 截图 + OCR。
+
+            当前选择：**先保功能，安全风险显式记录在案**。
+            后续要收敛，正确方向是让 hook 侧对 Intent 内容做签名/摘要校验
+            （密钥由模块 APK 派生），而**不是**用 UID 白名单 ——
+            BroadcastReceiver 拿不到可靠的发送方 UID，
+            且 hook 与宿主共用 UID 这一事实让任何基于 UID 的方案都无法区分敌我。
+        -->
+        <receiver
+            android:name=".service.BoomRelayReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.hyperboom.WECHAT_TEXT" />
+                <action android:name="com.hyperboom.PORTAL_IMAGE" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

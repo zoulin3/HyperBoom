@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  悬浮球。
+
+  ## 设计取向：现代、年轻、克制
+  1. **渐变**而不是纯色：单一纯色圆在任何背景下都像"一个色块"，
+     加一层自上而下的轻微渐变后立刻有体积感，也不花；
+  2. **细描边**（1dp、白色 12%）：让球在地铁、深色壁纸、纯白页面上
+     都有一圈可辨的轮廓，不用加深阴影；
+  3. **内高光**：顶部一块极淡的椭圆高光，模拟玻璃/磨砂质感，
+     这是当前主流设计语言里最常见的一笔；
+  4. **去掉外层高光环**：旧版那个 33% 白环让球看起来"脏"、
+     边缘发灰，现代设计更倾向"边界干净"。
+
+  尺寸仍是 52dp，位置与交互不变 —— 这一版只改视觉。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 玻璃内高光：位于球体上半部，很淡，只提供质感不抢眼 -->
+    <item
+        android:left="10dp"
+        android:top="8dp"
+        android:right="10dp"
+        android:bottom="28dp">
+        <shape android:shape="oval">
+            <gradient
+                android:startColor="#4DFFFFFF"
+                android:endColor="#00FFFFFF"
+                android:angle="270" />
+        </shape>
+    </item>
+    <!-- 球体：深墨蓝渐变 + 极细描边 -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:startColor="#F22B3444"
+                android:endColor="#F21A2130"
+                android:angle="270" />
+            <stroke
+                android:width="1dp"
+                android:color="#1FFFFFFF" />
+        </shape>
+    </item>
+    <!-- 中心指示点：科技蓝，尺寸小而有神 -->
+    <item
+        android:left="19dp"
+        android:top="19dp"
+        android:right="19dp"
+        android:bottom="19dp">
+        <shape android:shape="oval">
+            <gradient
+                android:startColor="#FF6AA4FF"
+                android:endColor="#FF3D7EFF"
+                android:angle="270" />
+        </shape>
+    </item>
+</layer-list>

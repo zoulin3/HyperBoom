@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  工具栏按钮背景（原版 selector_bigbang_btn_search 等的等价移植）。
+  按下/正常两态，与原版一致：png 已自带圆角与投影，所以这里不做额外着色。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"
+        android:drawable="@drawable/bigbang_btn_search_pressed" />
+    <item android:drawable="@drawable/bigbang_btn_search_normal" />
+</selector>

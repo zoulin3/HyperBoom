@@ -1,0 +1,78 @@
+<resources>
+    <string name="app_name">HyperBoom</string>
+
+    <string name="tab_home">状态</string>
+    <string name="tab_settings">炸开</string>
+    <string name="tab_diag">诊断</string>
+    <string name="tab_about">关于</string>
+
+    <string name="title_home">状态</string>
+    <string name="title_settings">炸开设置</string>
+    <string name="title_diag">诊断与反馈</string>
+    <string name="title_about">关于</string>
+
+    <string name="section_core">核心开关</string>
+    <string name="section_permission">权限与能力</string>
+    <string name="section_gesture">长按手势</string>
+    <string name="section_capture">悬浮球</string>
+    <string name="section_appearance">外观</string>
+    <string name="section_trigger">触发方式</string>
+    <string name="section_logs">日志与崩溃</string>
+    <string name="section_bugreport">问题反馈</string>
+
+    <string name="master_switch">长按炸开</string>
+    <string name="master_switch_summary">长按文字即可识别</string>
+    <string name="root_state">root 状态</string>
+    <string name="root_granted">已获取 root</string>
+    <string name="root_denied">未获取 root</string>
+    <string name="overlay_state">悬浮窗权限</string>
+    <string name="notif_state">通知权限</string>
+    <string name="touch_device">触摸设备</string>
+    <string name="touch_device_unknown">未识别</string>
+    <string name="state_on">已开启</string>
+    <string name="state_off">未开启</string>
+
+    <string name="long_press_ms">长按时长</string>
+    <string name="long_press_ms_summary">按住超过该时长即判定为长按</string>
+    <string name="slop_px">位移容差</string>
+    <string name="slop_px_summary">按住期间手指移动不超过该距离仍算长按</string>
+    <string name="haptic_feedback">长按震动反馈</string>
+    <string name="haptic_feedback_summary">开始识别时轻震提示</string>
+    <string name="expand_on_drag">长按拖动识别球</string>
+    <string name="expand_on_drag_summary">长按后支持继续拖动识别球</string>
+    <!-- 旧开关保留字符串，避免旧版本配置读取时崩溃 -->
+    <string name="prefer_a11y">优先后台文本</string>
+    <string name="ocr_enabled">离线 OCR 回退</string>
+    <string name="ocr_enabled_summary">（已合并到「智能取词」）</string>
+    <string name="context_chars">上下文长度</string>
+    <string name="context_chars_summary">仅用于 OCR 回退：以长按点为中心截取的前后文字范围。无障碍取词按原文段落自动切分，不受此项影响</string>
+    <string name="auto_copy">点词即复制</string>
+    <string name="auto_copy_summary">点击词块直接复制到剪贴板</string>
+    <string name="show_ball">显示悬浮球</string>
+    <string name="show_ball_summary">拖动小球到任意位置，松手就从那里炸开。绕开长按判定的时序问题，更稳定</string>
+
+    <string name="liquid_glass">液态玻璃</string>
+    <string name="liquid_glass_summary">顶栏与底栏实时采样背景，悬浮胶囊带折射与高光</string>
+    <string name="floating_bar">悬浮底栏</string>
+    <string name="floating_bar_summary">关闭后使用通栏磨砂底栏</string>
+    <string name="theme_mode">主题</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+
+    <string name="bug_report_entry">生成问题报告</string>
+    <string name="bug_report_summary">收集环境、权限、日志与最近崩溃，生成可直接粘贴的文本</string>
+    <string name="crash_list_entry">崩溃记录</string>
+    <string name="log_view_entry">运行日志</string>
+    <string name="copy_report">复制</string>
+    <string name="share_report">分享</string>
+    <string name="refresh">刷新</string>
+    <string name="back">返回</string>
+    <string name="empty">暂无内容</string>
+
+    <string name="simulate_title">手动测试炸开</string>
+    <string name="simulate_summary">不经过长按，直接在屏幕中心试一次取词</string>
+
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_stack">root 触摸监听 + 无障碍取词 + 离线 OCR · Miuix 液态玻璃界面</string>
+</resources>

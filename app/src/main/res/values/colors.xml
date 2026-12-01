@@ -1,0 +1,4 @@
+<resources>
+    <!-- 窗口底色：冷启动时第一帧到 Compose 首帧之间显示的就是它。 -->
+    <color name="window_background">#FFF7F7F7</color>
+</resources>

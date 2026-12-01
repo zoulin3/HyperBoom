@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  复制"吞"动画（原版 copy_animation.xml 的等价移植）。
+
+  原版是 24 帧 PNG，oneshot 播放；正放结束后再倒放一次，
+  视觉上就是"文字被吸进去、再吐出来复位"。
+  这里只声明正放的 24 帧，倒放由 Compose 侧的帧索引回绕实现
+  （见 CopySwallowIcon），避免写两份几乎相同的资源。
+
+  每帧 8ms 是原版值，但 8ms 在现代高刷屏上肉眼几乎看不清，
+  实际播放时统一按 1000/24fps 的节奏走，这里只保留相对权重。
+-->
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:oneshot="true">
+
+    <item android:duration="8" android:drawable="@drawable/copy0001" />
+    <item android:duration="8" android:drawable="@drawable/copy0002" />
+    <item android:duration="8" android:drawable="@drawable/copy0003" />
+    <item android:duration="8" android:drawable="@drawable/copy0004" />
+    <item android:duration="8" android:drawable="@drawable/copy0005" />
+    <item android:duration="8" android:drawable="@drawable/copy0006" />
+    <item android:duration="8" android:drawable="@drawable/copy0007" />
+    <item android:duration="8" android:drawable="@drawable/copy0008" />
+    <item android:duration="8" android:drawable="@drawable/copy0009" />
+    <item android:duration="8" android:drawable="@drawable/copy0010" />
+    <item android:duration="8" android:drawable="@drawable/copy0011" />
+    <item android:duration="8" android:drawable="@drawable/copy0012" />
+    <item android:duration="8" android:drawable="@drawable/copy0013" />
+    <item android:duration="8" android:drawable="@drawable/copy0014" />
+    <item android:duration="8" android:drawable="@drawable/copy0015" />
+    <item android:duration="8" android:drawable="@drawable/copy0016" />
+    <item android:duration="8" android:drawable="@drawable/copy0017" />
+    <item android:duration="8" android:drawable="@drawable/copy0018" />
+    <item android:duration="8" android:drawable="@drawable/copy0019" />
+    <item android:duration="8" android:drawable="@drawable/copy0020" />
+    <item android:duration="8" android:drawable="@drawable/copy0021" />
+    <item android:duration="8" android:drawable="@drawable/copy0022" />
+    <item android:duration="8" android:drawable="@drawable/copy0023" />
+    <item android:duration="8" android:drawable="@drawable/copy0024" />
+</animation-list>
